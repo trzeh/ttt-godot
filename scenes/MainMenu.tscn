@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://b0akeqliqcuhp" path="res://assets/global/elevator/doorsLeft.svg" id="9_0y70q"]
 [ext_resource type="Texture2D" uid="uid://bi2ht6tpa2mky" path="res://assets/global/elevator/doorsRight.svg" id="10_qrn07"]
 [ext_resource type="Script" uid="uid://bgoxj5nngmdiq" path="res://scripts/popup_button.gd" id="13_raimv"]
+[ext_resource type="PackedScene" uid="uid://cadjf4i0lylk" path="res://scenes/JoinMenu.tscn" id="join_menu"]
 [ext_resource type="PackedScene" uid="uid://dupngulsot4ci" path="res://scenes/DemoMenu.tscn" id="14_qy7ti"]
 [ext_resource type="Script" uid="uid://ddc7nsgt63o2d" path="res://scripts/main_menu.gd" id="15_y5i8j"]
 
@@ -279,7 +280,6 @@ offset_bottom = 639.0
 texture = ExtResource("9_0y70q")
 expand_mode = 1
 stretch_mode = 4
-script = ExtResource("6_qrn07")
 
 [node name="doorsRight" type="TextureRect" parent="elevator" unique_id=521734285]
 unique_name_in_owner = true
@@ -354,6 +354,7 @@ offset_right = 362.0
 offset_bottom = 178.0
 text = "DOŁĄCZ PRZEZ KOD"
 script = ExtResource("13_raimv")
+popup_scene = ExtResource("join_menu")
 
 [node name="secondaryButton" parent="joinControl/secondaryButton" unique_id=324494626 instance=ExtResource("6_at6rn")]
 layout_mode = 0
@@ -362,7 +363,3 @@ offset_right = 1858.0
 text = "DEMO"
 script = ExtResource("13_raimv")
 popup_scene = ExtResource("14_qy7ti")
-
-[connection signal="pressed" from="createControl/createButton" to="createControl/createButton" method="_on_pressed"]
-[connection signal="pressed" from="joinControl/secondaryButton" to="joinControl/secondaryButton" method="_on_pressed"]
-[connection signal="pressed" from="joinControl/secondaryButton/secondaryButton" to="joinControl/secondaryButton/secondaryButton" method="_on_pressed"]

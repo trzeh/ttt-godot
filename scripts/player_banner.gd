@@ -3,6 +3,8 @@ extends CanvasLayer
 const BANNER_TEXTURE = preload("res://assets/global/PlayerBanner.svg")
 const BUNGEE = preload("res://assets/global/Bungee-Regular.ttf")
 
+const AvatarCodec = preload("res://scripts/avatar_codec.gd")
+
 var _banner: TextureRect = null
 var _nick_label: Label = null
 var _hp_label: Label = null
@@ -67,14 +69,7 @@ func update_banner() -> void:
 func _update_avatar() -> void:
 	if _avatar_rect == null:
 		return
-	if Global.player_avatar_base64 == "":
-		return
-	var png_bytes = Marshalls.base64_to_raw(Global.player_avatar_base64)
-	var img = Image.new()
-	var err = img.load_png_from_buffer(png_bytes)
-	if err != OK:
-		return
-	_avatar_rect.texture = ImageTexture.create_from_image(img)
+	_avatar_rect.texture = AvatarCodec.decode(Global.player_avatar_base64)
 
 
 func show_banner() -> void:

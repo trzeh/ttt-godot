@@ -58,7 +58,3 @@ func toggle_doors():
 func open_doors():
 	if not is_open:
 		toggle_doors()
-
-func _input(event):
-	if event.is_action_pressed("ui_accept"):
-		toggle_doors()

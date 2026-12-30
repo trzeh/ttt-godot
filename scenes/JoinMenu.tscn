@@ -8,7 +8,8 @@
 [ext_resource type="PackedScene" uid="uid://y3wlqe05jhqb" path="res://assets/global/buttons/primaryButton.tscn" id="6_0gc2f"]
 [ext_resource type="Script" uid="uid://mx62sm1aqtop" path="res://scripts/canvas.gd" id="6_gpwap"]
 [ext_resource type="Texture2D" uid="uid://d0p1fxn0je1jx" path="res://backButton.svg" id="8_f1pfl"]
-[ext_resource type="Script" uid="uid://shyodb3xkkcp" path="res://scripts/profile_form.gd" id="9_v7bpt"]
+[ext_resource type="Script" path="res://scripts/popup_close.gd" id="back_script"]
+[ext_resource type="Script" path="res://scripts/lobby_form.gd" id="lobby_form"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_myajv"]
 texture = ExtResource("4_v7bpt")
@@ -24,9 +25,6 @@ texture_margin_bottom = 15.0
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jpnm2"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gpwap"]
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_dpgdt"]
-load_path = "res://.godot/imported/backButton.svg-8dafd0e58f171258929d6b2aadf75932.ctex"
 
 [node name="Control" type="Control" unique_id=896647217]
 layout_mode = 3
@@ -98,7 +96,7 @@ theme_override_styles/normal = SubResource("StyleBoxTexture_myajv")
 theme_override_styles/read_only = SubResource("StyleBoxEmpty_jpnm2")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_gpwap")
 alignment = 1
-max_length = 6
+max_length = 7
 
 [node name="joinButton" parent="background" unique_id=715215365 instance=ExtResource("6_0gc2f")]
 layout_mode = 0
@@ -107,6 +105,7 @@ offset_top = 711.0
 offset_right = 621.0
 offset_bottom = 879.0
 text = "DOŁĄCZ"
+script = ExtResource("lobby_form")
 
 [node name="avatarArea" type="TextureRect" parent="background" unique_id=318685123]
 layout_mode = 0
@@ -128,9 +127,7 @@ offset_left = -64.0
 offset_top = -51.0
 offset_right = 122.0
 offset_bottom = 135.0
-texture_normal = SubResource("CompressedTexture2D_dpgdt")
+texture_normal = ExtResource("8_f1pfl")
 texture_pressed = ExtResource("8_f1pfl")
 texture_hover = ExtResource("8_f1pfl")
-script = ExtResource("9_v7bpt")
-
-[connection signal="pressed" from="background/TextureButton" to="background/TextureButton" method="_on_pressed"]
+script = ExtResource("back_script")

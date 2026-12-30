@@ -40,6 +40,10 @@ gihoada={
 
 3d/physics_engine="Jolt Physics"
 
+[ttt]
+
+network/server_url="ws://127.0.0.1:8080/game/"
+
 [rendering]
 
 rendering_device/driver.windows="d3d12"

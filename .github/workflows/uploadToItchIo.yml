@@ -1,5 +1,8 @@
 name: "release to itch.io"
-on: push
+# Publikacja tylko z gałęzi wydaniowych, a nie z każdego brancha roboczego.
+on:
+  push:
+    branches: [main, demo]
 
 env:
   GODOT_VERSION: 4.6.1

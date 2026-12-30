@@ -2,7 +2,7 @@ extends Node
 
 var current_level: int = 1
 
-const BACKGROUND = preload("res://assets/serverGui/background.svg")
+const EventPanel = preload("res://scripts/event_panel.gd")
 
 var _event_scripts: Array[Script] = []
 var _last_event_script: Script = null
@@ -39,30 +39,10 @@ func trigger_random_event() -> void:
 
 
 func _launch_event_script(event_script: Script) -> void:
-	var wrapper = Control.new()
-	wrapper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var bg = TextureRect.new()
-	bg.texture = BACKGROUND
-	bg.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	bg.layout_mode = 1
-	bg.anchor_left = 0.05
-	bg.anchor_top = 0.05
-	bg.anchor_right = 0.05
-	bg.anchor_bottom = 0.05
-	bg.offset_left = 16
-	bg.offset_top = -5
-	bg.offset_right = 1744
-	bg.offset_bottom = 967
-	bg.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	bg.grow_vertical = Control.GROW_DIRECTION_BOTH
-	wrapper.add_child(bg)
-
-	var event_node = Control.new()
-	event_node.set_script(event_script)
-	event_node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.add_child(event_node)
+	var panel := EventPanel.create(event_script)
+	var wrapper: Control = panel["wrapper"]
+	var event_node: Control = panel["event"]
+	_hp_before_event = Global.player_hp
 
 	get_tree().current_scene.add_child(wrapper)
 
@@ -76,8 +56,6 @@ func _launch_event_script(event_script: Script) -> void:
 	tween.tween_property(wrapper, "scale", Vector2.ONE, 0.4)
 
 	if event_node.has_signal("event_completed"):
-		_hp_before_event = Global.player_hp
-		await get_tree().process_frame
 		event_node.event_completed.connect(func(result):
 			_on_event_completed(result, wrapper)
 		)
