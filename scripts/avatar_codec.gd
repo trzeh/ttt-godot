@@ -39,7 +39,7 @@ static func decode(data: String) -> Texture2D:
 static func _is_avatar_png(data: String) -> bool:
 	if data.length() < 32 or data.length() % 4 != 0:
 		return false
-	if RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}$").search(data) == null:
+	if RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}\\z").search(data) == null:
 		return false
 	var header := Marshalls.base64_to_raw(data.left(32))
 	if header.slice(0, 8) != PackedByteArray([137, 80, 78, 71, 13, 10, 26, 10]):

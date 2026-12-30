@@ -49,7 +49,7 @@ func _pressed() -> void:
 	if _code_input:
 		# Kod ma postać 123-456; myślnik można pominąć.
 		code = _code_input.text.strip_edges().replace("-", "").replace(" ", "")
-		if code.length() != 6 or not code.is_valid_int():
+		if code.length() != 6 or not code.is_valid_int() or code.begins_with("+"):
 			_status.text = "Kod to 6 cyfr, np. 123-456"
 			return
 

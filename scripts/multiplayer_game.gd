@@ -19,6 +19,7 @@ var _round := 0
 var _hp_before := 0
 var _last_damage := {}
 var _winners: Array = []
+var _final_players: Array = []
 var _avatars := {}
 
 
@@ -50,6 +51,7 @@ func _on_message(type: String, data: Dictionary) -> void:
 			elif _phase == "over":
 				_show_game_over()
 		"round":
+			_last_damage = {}
 			_start_round(data)
 		"round_result":
 			_last_damage = data.get("damage", {})
@@ -57,6 +59,8 @@ func _on_message(type: String, data: Dictionary) -> void:
 			_show_summary()
 		"game_over":
 			_winners = data.get("winners", [])
+			# Kto dołączy po grze, nie trafia do jej rankingu.
+			_final_players = _players()
 			_show_game_over()
 
 
@@ -178,13 +182,13 @@ func _show_game_over() -> void:
 	PlayerBanner.hide_banner()
 	var view := _new_view(true)
 
-	var names: Array = _players().filter(func(p): return p["id"] in _winners).map(func(p): return str(p["nick"]))
+	var names: Array = _final_players.filter(func(p): return p["id"] in _winners).map(func(p): return str(p["nick"]))
 	var headline := "KONIEC GRY"
 	if not names.is_empty():
 		headline = ("WYGRYWA: " if names.size() == 1 else "REMIS: ") + ", ".join(names)
 	_label(view, headline, 56, 90)
 
-	var ranking := _players()
+	var ranking := _final_players.duplicate()
 	ranking.sort_custom(func(a, b):
 		var a_won: bool = a["id"] in _winners
 		var b_won: bool = b["id"] in _winners
@@ -212,7 +216,7 @@ func _scoreboard(view: Control, players: Array, top: float) -> void:
 		var hp := "ODPADŁ" if dead else "%d HP" % int(player["health"])
 		_label_at(view, hp, 36, Rect2(1060, y + 10, 260, 60), color, HORIZONTAL_ALIGNMENT_RIGHT)
 		var damage := int(_last_damage.get(player["id"], 0))
-		if damage > 0 and _phase == "summary":
+		if damage > 0:
 			_label_at(view, "-%d" % damage, 36, Rect2(1340, y + 10, 160, 60), Color(1.0, 0.45, 0.4))
 
 

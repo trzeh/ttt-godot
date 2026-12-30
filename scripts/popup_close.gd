@@ -8,6 +8,9 @@ func _pressed() -> void:
 	if _closing or owner == null:
 		return
 	_closing = true
+	# Anulujemy trwające łączenie od razu, nie dopiero po animacji.
+	if not Network.is_authenticated:
+		Network.leave()
 	var popup: Control = owner
 	popup.pivot_offset = get_viewport_rect().size / 2.0
 	var tween := popup.create_tween()
