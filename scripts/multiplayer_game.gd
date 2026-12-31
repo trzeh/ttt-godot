@@ -16,6 +16,7 @@ var _event: Control = null
 var _status_label: Label = null
 var _phase := "lobby"  # lobby, intro, event, waiting, summary, over
 var _round := 0
+var _intro_generation := 0
 var _hp_before := 0
 var _last_damage := {}
 var _winners: Array = []
@@ -78,9 +79,11 @@ func _start_round(data: Dictionary) -> void:
 	var view := _new_view()
 	_label(view, "PIĘTRO -%d" % _round, 140, 420)
 
-	var current_round := _round
+	# Numer rundy wraca do 1 po rewanżu, więc stare odliczanie poznajemy po liczniku.
+	_intro_generation += 1
+	var generation := _intro_generation
 	await get_tree().create_timer(Protocol.INTRO_TIME).timeout
-	if _phase != "intro" or _round != current_round:
+	if _phase != "intro" or generation != _intro_generation:
 		return
 
 	if not _is_alive(_me()):

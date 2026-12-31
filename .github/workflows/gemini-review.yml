@@ -19,17 +19,30 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GH_TOKEN: ${{ github.token }}
+      HAS_KEY: ${{ secrets.GEMINI_API_KEY != '' }}
       PR: ${{ github.event.pull_request.number }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Brak klucza
-        if: env.GEMINI_API_KEY == ''
+        if: env.HAS_KEY != 'true'
         run: echo "::warning::Brak sekretu GEMINI_API_KEY, pomijam przegląd."
-      - name: Przegląd i komentarz
-        if: env.GEMINI_API_KEY != ''
+      - name: Pobranie diffu
+        if: env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" -H "Accept: application/vnd.github.diff" > pr.diff
+      - name: Przegląd
+        if: env.HAS_KEY == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
           python3 -I .github/scripts/gemini_review.py pr.diff > review.md
+      - name: Komentarz
+        if: env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@review.md --silent

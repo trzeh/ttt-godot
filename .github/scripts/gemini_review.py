@@ -1,4 +1,5 @@
 """Przegląd diffu PR-a przez darmowe modele Gemini. Wypisuje komentarz na stdout."""
+import http.client
 import json
 import os
 import re
@@ -27,7 +28,7 @@ def ask(model, key, diff):
         data=json.dumps({"contents": [{"parts": [{"text": PROMPT + diff}]}]}).encode(),
         headers={"Content-Type": "application/json", "x-goog-api-key": key},
     )
-    with urllib.request.urlopen(request, timeout=600) as response:
+    with urllib.request.urlopen(request, timeout=240) as response:
         parts = json.load(response)["candidates"][0]["content"]["parts"]
     return "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
 
@@ -39,16 +40,17 @@ def main():
     cut = len(diff) > MAX_DIFF
 
     for model in MODELS:
-        for attempt in range(3):
+        for attempt in range(2):
             try:
                 text = ask(model, key, diff[:MAX_DIFF])
             except urllib.error.HTTPError as error:
                 print(f"{model}: HTTP {error.code}", file=sys.stderr)
                 if error.code not in (429, 500, 503):
                     break
-                time.sleep(60 * (attempt + 1))
+                if attempt == 0:
+                    time.sleep(30)
                 continue
-            except (urllib.error.URLError, TimeoutError, KeyError, IndexError) as error:
+            except (OSError, http.client.HTTPException, KeyError, IndexError, TypeError, ValueError) as error:
                 print(f"{model}: {type(error).__name__}", file=sys.stderr)
                 break
             if not text:

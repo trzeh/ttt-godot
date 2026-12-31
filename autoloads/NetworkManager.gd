@@ -89,7 +89,11 @@ func _process(delta: float) -> void:
 		send(_auth_payload)
 
 	while current == socket and current.get_available_packet_count() > 0:
+		var was_authenticated := is_authenticated
 		_on_data_received(current.get_packet().get_string_from_utf8())
+		# Po zalogowaniu zmienia się scena; resztę pakietów odbierze już nowa.
+		if is_authenticated and not was_authenticated:
+			return
 
 	# Obsługa wiadomości mogła zamknąć lub podmienić połączenie.
 	if current != socket:

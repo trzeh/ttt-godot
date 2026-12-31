@@ -37,12 +37,13 @@ static func decode(data: String) -> Texture2D:
 # Dane przychodzą od innych graczy, więc przyjmujemy tylko PNG o ustalonym
 # rozmiarze (ogromny obrazek mógłby zawiesić grę).
 static func _is_avatar_png(data: String) -> bool:
-	if data.length() < 32 or data.length() % 4 != 0:
+	if data.length() < 32 or data.length() > 60000 or data.length() % 4 != 0:
 		return false
 	if RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}\\z").search(data) == null:
 		return false
 	var header := Marshalls.base64_to_raw(data.left(32))
-	if header.slice(0, 8) != PackedByteArray([137, 80, 78, 71, 13, 10, 26, 10]):
+	# Sygnatura PNG, a po niej nagłówek IHDR o długości 13.
+	if header.slice(0, 16) != PackedByteArray([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82]):
 		return false
 	# Szerokość i wysokość to liczby big-endian na bajtach 16-23.
 	var size := PackedByteArray([0, 0, 0, Protocol.AVATAR_SIZE])

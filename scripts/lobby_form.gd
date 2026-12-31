@@ -32,12 +32,6 @@ func _ready() -> void:
 	Network.connection_failed.connect(_on_failed)
 
 
-# Zamknięcie popupu w trakcie łączenia anuluje połączenie.
-func _exit_tree() -> void:
-	if not Network.is_authenticated:
-		Network.leave()
-
-
 func _pressed() -> void:
 	if disabled:
 		return
