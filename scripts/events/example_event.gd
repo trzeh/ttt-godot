@@ -7,6 +7,9 @@ signal event_completed(result: Dictionary)
 
 const BUNGEE = preload("res://assets/global/Bungee-Regular.ttf")
 
+# Ten sam seed daje wszystkim graczom to samo zadanie; -1 = losowo.
+var rng_seed: int = -1
+var rng := RandomNumberGenerator.new()
 var _completed: bool = false
 var _catch_button: Button = null
 var _time_label: Label = null
@@ -14,6 +17,10 @@ var _time_remaining: float = 0.0
 
 
 func _ready() -> void:
+	if rng_seed >= 0:
+		rng.seed = rng_seed
+	else:
+		rng.randomize()
 	_time_remaining = time_limit
 	_build_ui()
 	_schedule_move()
@@ -81,7 +88,7 @@ func _build_ui() -> void:
 func _schedule_move() -> void:
 	if _completed:
 		return
-	var wait = get_tree().create_timer(randf_range(0.4, 1.2))
+	var wait = get_tree().create_timer(rng.randf_range(0.4, 1.2))
 	wait.timeout.connect(_move_button)
 
 
@@ -89,8 +96,8 @@ func _move_button() -> void:
 	if _completed or _catch_button == null:
 		return
 	var area = get_rect()
-	var new_x = randf_range(30, area.size.x - 260)
-	var new_y = randf_range(300, area.size.y - 170)
+	var new_x = rng.randf_range(30, area.size.x - 260)
+	var new_y = rng.randf_range(300, area.size.y - 170)
 
 	var tween = create_tween()
 	tween.set_trans(Tween.TRANS_ELASTIC)

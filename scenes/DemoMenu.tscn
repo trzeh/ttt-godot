@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://d0p1fxn0je1jx" path="res://backButton.svg" id="9_0j03v"]
 [ext_resource type="Script" uid="uid://dmpjtdxdgr2ak" path="res://scripts/demo_controller.gd" id="10_1v5cd"]
 [ext_resource type="Script" uid="uid://shyodb3xkkcp" path="res://scripts/profile_form.gd" id="10_uvgkf"]
+[ext_resource type="Script" path="res://scripts/popup_close.gd" id="back_script"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_co7v4"]
 texture = ExtResource("4_rsfuh")
@@ -21,9 +22,6 @@ texture_margin_bottom = 15.0
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hiycm"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2pvj6"]
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_heag5"]
-load_path = "res://.godot/imported/backButton.svg-8dafd0e58f171258929d6b2aadf75932.ctex"
 
 [node name="demo" type="Control" unique_id=970881596]
 layout_mode = 3
@@ -120,9 +118,10 @@ offset_left = -68.0
 offset_top = -50.0
 offset_right = 118.0
 offset_bottom = 136.0
-texture_normal = SubResource("CompressedTexture2D_heag5")
+texture_normal = ExtResource("9_0j03v")
 texture_pressed = ExtResource("9_0j03v")
 texture_hover = ExtResource("9_0j03v")
+script = ExtResource("back_script")
 
 [node name="script" type="Control" parent="." unique_id=1387077368]
 unique_name_in_owner = true
@@ -132,4 +131,3 @@ offset_bottom = 40.0
 script = ExtResource("10_1v5cd")
 
 [connection signal="pressed" from="background/nextButton" to="." method="_on_next_button_pressed"]
-[connection signal="pressed" from="background/TextureButton" to="background/TextureButton" method="_on_pressed"]

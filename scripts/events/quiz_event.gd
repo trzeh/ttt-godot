@@ -70,6 +70,9 @@ const QUESTIONS = [
 	},
 ]
 
+# Ten sam seed daje wszystkim graczom to samo zadanie; -1 = losowo.
+var rng_seed: int = -1
+var rng := RandomNumberGenerator.new()
 var _completed: bool = false
 var _time_remaining: float = 0.0
 var _time_label: Label = null
@@ -77,8 +80,12 @@ var _current_question: Dictionary = {}
 
 
 func _ready() -> void:
+	if rng_seed >= 0:
+		rng.seed = rng_seed
+	else:
+		rng.randomize()
 	_time_remaining = time_limit
-	_current_question = QUESTIONS[randi() % QUESTIONS.size()]
+	_current_question = QUESTIONS[rng.randi() % QUESTIONS.size()]
 	_build_ui()
 	if time_limit > 0.0:
 		var t = get_tree().create_timer(time_limit)
@@ -137,6 +144,7 @@ func _build_ui() -> void:
 		btn.add_theme_font_size_override("font_size", 34)
 		btn.layout_mode = 0
 		var col = i % 2
+		@warning_ignore("integer_division")
 		var row = i / 2
 		btn.position = Vector2(60 + col * 430, 350 + row * 160)
 		btn.size = Vector2(390, 130)

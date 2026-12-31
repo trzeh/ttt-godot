@@ -14,6 +14,9 @@ const HOLE_COUNT = 6
 const COLS = 3
 const MAX_HITS = 10
 
+# Ten sam seed daje wszystkim graczom to samo zadanie; -1 = losowo.
+var rng_seed: int = -1
+var rng := RandomNumberGenerator.new()
 var _completed: bool = false
 var _hiding: bool = false
 var _active_hole: int = -1
@@ -28,6 +31,10 @@ var _hp_lost: int = 0
 
 
 func _ready() -> void:
+	if rng_seed >= 0:
+		rng.seed = rng_seed
+	else:
+		rng.randomize()
 	_time_remaining = time_limit
 	_build_ui()
 	if time_limit > 0.0:
@@ -60,11 +67,12 @@ func _build_ui() -> void:
 	var hole_size = Vector2(220, 160)
 	var spacing = Vector2(285, 240)
 	var grid_w = COLS * spacing.x - (spacing.x - hole_size.x)
-	var start_x = (860.0 - grid_w) / 2.0
+	var start_x = (920.0 - grid_w) / 2.0
 	var start_y = 145.0
 
 	for i in HOLE_COUNT:
 		var col = i % COLS
+		@warning_ignore("integer_division")
 		var row = i / COLS
 		var pos = Vector2(start_x + col * spacing.x, start_y + row * spacing.y)
 
@@ -72,8 +80,8 @@ func _build_ui() -> void:
 		btn.texture_normal = HOLE_TEX
 		btn.layout_mode = 0
 		btn.position = pos
-		btn.size = hole_size
 		btn.ignore_texture_size = true
+		btn.size = hole_size
 		btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		btn.pressed.connect(_on_hole_clicked.bind(i))
 		add_child(btn)
@@ -109,7 +117,7 @@ func _schedule_mole() -> void:
 		return
 
 	var available = range(HOLE_COUNT).filter(func(i): return i != _active_hole)
-	_active_hole = available[randi() % available.size()]
+	_active_hole = available[rng.randi() % available.size()]
 	_mole_gen += 1
 	var gen = _mole_gen
 
@@ -122,7 +130,7 @@ func _show_mole(hole_idx: int) -> void:
 
 	_mole_node = TextureRect.new()
 	_mole_node.texture = MOLE_TEX
-	_mole_node.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	_mole_node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_mole_node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_mole_node.size = hole.size
 	_mole_node.mouse_filter = Control.MOUSE_FILTER_IGNORE

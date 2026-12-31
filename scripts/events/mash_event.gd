@@ -8,6 +8,9 @@ signal event_completed(result: Dictionary)
 
 const BUNGEE = preload("res://assets/global/Bungee-Regular.ttf")
 
+# Ten sam seed daje wszystkim graczom to samo zadanie; -1 = losowo.
+var rng_seed: int = -1
+var rng := RandomNumberGenerator.new()
 var _completed: bool = false
 var _click_count: int = 0
 var _time_remaining: float = 0.0
@@ -17,6 +20,10 @@ var _progress_bar: ProgressBar = null
 
 
 func _ready() -> void:
+	if rng_seed >= 0:
+		rng.seed = rng_seed
+	else:
+		rng.randomize()
 	_time_remaining = time_limit
 	_build_ui()
 	if time_limit > 0.0:
