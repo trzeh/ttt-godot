@@ -36,13 +36,17 @@ gihoada={
 "events": []
 }
 
+[network]
+
+limits/webrtc/max_channel_in_buffer_kb=1024
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
 
 [ttt]
 
-network/server_url="ws://127.0.0.1:8080/game/"
+network/signaling_url="wss://0.peerjs.com/peerjs?key=peerjs"
 
 [rendering]
 

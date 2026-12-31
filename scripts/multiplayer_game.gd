@@ -1,4 +1,4 @@
-# Poczekalnia, rundy i wyniki gry wieloosobowej. Stan przychodzi z serwera.
+# Poczekalnia, rundy i wyniki gry wieloosobowej. Stan przychodzi od hosta.
 extends Control
 
 const Protocol = preload("res://scripts/net/protocol.gd")

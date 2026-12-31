@@ -1,34 +1,29 @@
-# Test end-to-end: jeden klient, który klika przez całą grę. Uruchamiany przez tests/run_e2e.sh.
-extends SceneTree
+# Test end-to-end: jeden gracz, który klika przez całą grę. Uruchamiany w przeglądarce
+# przez tests/run_e2e.sh; dwie karty wymieniają się kodem przez localStorage.
+extends Node
 
 var role := "host"
-var code_file := ""
-var shots := ""
 
 
-func _init() -> void:
+func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--role="):
 			role = arg.trim_prefix("--role=")
-		elif arg.begins_with("--code-file="):
-			code_file = arg.trim_prefix("--code-file=")
-		elif arg.begins_with("--shots="):
-			shots = arg.trim_prefix("--shots=")
 	_run()
 
 
 func _run() -> void:
-	await process_frame
-	change_scene_to_file("res://scenes/MainMenu.tscn")
+	await get_tree().process_frame
+	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
 	await _frames(20)
-	var network := root.get_node("Network")
+	var network := get_tree().root.get_node("Network")
 
 	# Wstecz musi zamykać popup.
-	var button: Button = current_scene.get_node("createControl/createButton")
+	var button: Button = get_tree().current_scene.get_node("createControl/createButton")
 	button.pressed.emit()
 	button._pressed()
 	await _wait(0.8)
-	var popup := current_scene.get_child(current_scene.get_child_count() - 1)
+	var popup := get_tree().current_scene.get_child(get_tree().current_scene.get_child_count() - 1)
 	popup.get_node("background/TextureButton")._pressed()
 	await _wait(0.6)
 	_check(not is_instance_valid(popup), "przycisk wstecz zamyka popup")
@@ -39,15 +34,14 @@ func _run() -> void:
 		var code := ""
 		while code == "":
 			await _wait(0.2)
-			if FileAccess.file_exists(code_file):
-				code = FileAccess.get_file_as_string(code_file)
-		current_scene.get_node("joinControl/secondaryButton")._pressed()
+			code = _read("code")
+		get_tree().current_scene.get_node("joinControl/secondaryButton")._pressed()
 		await _wait(0.8)
-		popup = current_scene.get_child(current_scene.get_child_count() - 1)
+		popup = get_tree().current_scene.get_child(get_tree().current_scene.get_child_count() - 1)
 		# Kod bez myślnika też ma działać.
 		popup.get_node("background/codeInput").text = code.replace("-", "")
 	await _wait(0.8)
-	popup = current_scene.get_child(current_scene.get_child_count() - 1)
+	popup = get_tree().current_scene.get_child(get_tree().current_scene.get_child_count() - 1)
 	popup.get_node("background/nickInput").text = role.to_upper()
 	popup.get_node("background/avatarArea/canvas").lines.append(
 		PackedVector2Array([Vector2(150, 150), Vector2(750, 150), Vector2(450, 600), Vector2(150, 150)]))
@@ -64,12 +58,12 @@ func _run() -> void:
 		input.text = real_code
 	popup.get_node("background/%s" % ("nextButton" if role == "host" else "joinButton"))._pressed()
 
-	while current_scene == null or current_scene.name != "Multiplayer":
+	while get_tree().current_scene == null or get_tree().current_scene.name != "Multiplayer":
 		await _wait(0.2)
-	var game := current_scene
+	var game := get_tree().current_scene
 	_check(network.is_authenticated, "połączono z lobby")
 	if role == "host":
-		_publish(code_file, network.lobby_info["id"])
+		_publish("code", network.lobby_info["id"])
 		while network.lobby_info["players"].size() < 2:
 			await _wait(0.2)
 		await _wait(0.3)
@@ -93,7 +87,7 @@ func _run() -> void:
 			if role == "host":
 				event._finish({"accepted": true})
 			else:
-				root.get_node("Global").player_hp = maxi(root.get_node("Global").player_hp - 40, 0)
+				get_tree().root.get_node("Global").player_hp = maxi(get_tree().root.get_node("Global").player_hp - 40, 0)
 				event._finish({"accepted": false})
 		elif game._phase == "summary":
 			await _wait(0.3)
@@ -108,7 +102,7 @@ func _run() -> void:
 	_check(int(network.lobby_info["players"][1]["health"]) == 0, "gość odpadł")
 	if role == "host":
 		# Rewanż resetuje HP, więc czekamy, aż gość sprawdzi ekran końcowy.
-		while not FileAccess.file_exists(code_file + ".checked"):
+		while _read("checked") == "":
 			await _wait(0.1)
 		network.send({"type": "start"})
 		while game._phase != "intro":
@@ -116,44 +110,43 @@ func _run() -> void:
 		_check(int(network.lobby_info["players"][1]["health"]) == 100, "rewanż resetuje HP")
 		game._leave()
 		await _wait(0.5)
-		_check(current_scene.name == "mainmenu", "wyjście wraca do menu")
+		_check(get_tree().current_scene.name == "mainmenu", "wyjście wraca do menu")
 	else:
-		_publish(code_file + ".checked", "ok")
-		# Po wyjściu hosta zostajemy sami, więc wygrywamy.
-		while network.lobby_info["players"].size() > 1:
+		_publish("checked", "ok")
+		# Po wyjściu hosta gra się kończy.
+		while game._phase != "lobby_lost":
 			await _wait(0.2)
-		await _wait(0.5)
-		_check(network.lobby_info["hostId"] == game._my_id, "host przeszedł na gościa")
-		_check(game._phase == "over", "ostatni gracz kończy grę")
+		_check(not network.is_authenticated, "host wyszedł, gość został rozłączony")
+		await _shot("guest_lost")
 	print(role, " KONIEC OK")
-	quit(0)
+	get_tree().quit(0)
 
 
-# Zapis przez plik tymczasowy, żeby drugi klient nie odczytał połowy.
-func _publish(path: String, text: String) -> void:
-	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
-	file.store_string(text)
-	file.close()
-	DirAccess.rename_absolute(path + ".tmp", path)
+func _publish(key: String, value: String) -> void:
+	JavaScriptBridge.eval("localStorage.setItem('ttt-%s', '%s')" % [key, value])
+
+
+func _read(key: String) -> String:
+	var value: Variant = JavaScriptBridge.eval("localStorage.getItem('ttt-%s')" % key)
+	return value if value is String else ""
 
 
 func _check(ok: bool, what: String) -> void:
 	print(role, (" ok: " if ok else " BŁĄD: "), what)
 	if not ok:
-		quit(1)
+		get_tree().quit(1)
 
 
 func _wait(seconds: float) -> void:
-	await create_timer(seconds).timeout
+	await get_tree().create_timer(seconds).timeout
 
 
 func _frames(count: int) -> void:
 	for i in count:
-		await process_frame
+		await get_tree().process_frame
 
 
+# Zrzut robi przeglądarka (tests/web_e2e.js), gdy zobaczy tę linię w konsoli.
 func _shot(shot_name: String) -> void:
-	if shots == "" or DisplayServer.get_name() == "headless":
-		return
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("%s/%s.png" % [shots, shot_name])
+	print("SHOT ", shot_name)
+	await _wait(0.4)

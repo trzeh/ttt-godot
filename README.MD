@@ -2,10 +2,12 @@
 
 ## Multiplayer
 
-Gra łączy się z serwerem z repozytorium [ttt-backend](https://github.com/trzeh/ttt-backend) (`bun install && bun run dev`, domyślnie port 8080).
+Nie trzeba stawiać serwera. Gracze łączą się bezpośrednio (WebRTC), a gra tego, kto stworzył lobby, liczy rundy.
 
-- Adres serwera: ustawienie projektu `ttt/network/server_url` (domyślnie `ws://127.0.0.1:8080/game/`) albo argument `godot --path . -- --server=ws://adres:8080/game/`.
-- Wersja webowa na stronie z HTTPS (np. itch.io) potrzebuje adresu `wss://`, czyli serwera za reverse proxy z certyfikatem. Ustaw go przed eksportem.
-- Gra: host tworzy lobby i podaje kod, reszta (do 8 osób) dołącza. Wszyscy dostają w rundzie tę samą minigrę, wygrywa ostatni żywy turysta.
+- Host tworzy lobby i podaje kod, reszta (do 8 osób) dołącza. Wszyscy dostają w rundzie tę samą minigrę, wygrywa ostatni żywy turysta.
+- Do skojarzenia graczy służy darmowy, publiczny serwer PeerJS (`ttt/network/signaling_url`). Gra przez niego nie przechodzi, ale bez niego nie da się dołączyć.
+- Host musi mieć kartę z grą na wierzchu: przeglądarka wstrzymuje grę w ukrytej karcie. Gdy host wyjdzie, gra kończy się dla wszystkich.
+- W części sieci (np. komórkowych lub firmowych) bezpośrednie połączenie się nie uda, bo nie ma serwera TURN.
+- Działa w wersji przeglądarkowej. Wersja na komputer potrzebowałaby dodatku [webrtc-native](https://github.com/godotengine/webrtc-native).
 
-Test dwóch klientów z prawdziwym serwerem: `GODOT=/sciezka/do/godot BACKEND=../ttt-backend tests/run_e2e.sh`.
+Test dwóch graczy w Chromium (wymaga Node, Playwright i szablonów eksportu web): `GODOT=/sciezka/do/godot tests/run_e2e.sh`.
