@@ -42,21 +42,27 @@ func _pressed() -> void:
 	var code := ""
 	if _code_input:
 		# Kod ma postać 123-456; myślnik można pominąć.
-		code = _code_input.text.strip_edges().replace("-", "").replace(" ", "")
-		if code.length() != 6 or not code.is_valid_int() or code.begins_with("+"):
+		var found := RegEx.create_from_string("^([0-9]{3})-?([0-9]{3})\\z").search(_code_input.text.strip_edges())
+		if found == null:
 			_status.text = "Kod to 6 cyfr, np. 123-456"
 			return
+		code = "%s-%s" % [found.get_string(1), found.get_string(2)]
 
 	Global.player_name = nick
 	Global.player_avatar_data = _canvas.lines.duplicate(true)
 	Global.player_avatar_base64 = AvatarCodec.encode(_canvas.lines)
 
-	if code != "":
-		code = "%s-%s" % [code.left(3), code.right(3)]
-
 	disabled = true
 	_status.text = "Łączenie..."
 	Network.connect_to_game("join" if _code_input else "create", nick, Global.player_avatar_base64, code)
+
+
+# Zamykany popup żyje jeszcze przez czas animacji i nie może już reagować.
+func cancel_form() -> void:
+	disabled = true
+	if Network.connected_to_lobby.is_connected(_on_connected):
+		Network.connected_to_lobby.disconnect(_on_connected)
+		Network.connection_failed.disconnect(_on_failed)
 
 
 func _on_connected(_data: Dictionary) -> void:

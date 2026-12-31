@@ -131,7 +131,8 @@ func _on_data_received(text: String) -> void:
 
 	if type == "auth" and json.get("success") == true:
 		is_authenticated = true
-		player_info = json.get("player", {})
+		var player: Variant = json.get("player")
+		player_info = player if player is Dictionary else {}
 		connected_to_lobby.emit(json)
 
 	message_received.emit(type, json)

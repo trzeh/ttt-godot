@@ -8,6 +8,7 @@ func _pressed() -> void:
 	if _closing or owner == null:
 		return
 	_closing = true
+	owner.propagate_call("cancel_form")
 	# Anulujemy trwające łączenie od razu, nie dopiero po animacji.
 	if not Network.is_authenticated:
 		Network.leave()

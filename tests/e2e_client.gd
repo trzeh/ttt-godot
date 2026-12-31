@@ -69,9 +69,7 @@ func _run() -> void:
 	var game := current_scene
 	_check(network.is_authenticated, "połączono z lobby")
 	if role == "host":
-		var file := FileAccess.open(code_file, FileAccess.WRITE)
-		file.store_string(network.lobby_info["id"])
-		file.close()
+		_publish(code_file, network.lobby_info["id"])
 		while network.lobby_info["players"].size() < 2:
 			await _wait(0.2)
 		await _wait(0.3)
@@ -109,7 +107,9 @@ func _run() -> void:
 	_check(int(host_entry["health"]) == 100, "host nie stracił HP")
 	_check(int(network.lobby_info["players"][1]["health"]) == 0, "gość odpadł")
 	if role == "host":
-		await _wait(1.0)
+		# Rewanż resetuje HP, więc czekamy, aż gość sprawdzi ekran końcowy.
+		while not FileAccess.file_exists(code_file + ".checked"):
+			await _wait(0.1)
 		network.send({"type": "start"})
 		while game._phase != "intro":
 			await _wait(0.1)
@@ -118,6 +118,7 @@ func _run() -> void:
 		await _wait(0.5)
 		_check(current_scene.name == "mainmenu", "wyjście wraca do menu")
 	else:
+		_publish(code_file + ".checked", "ok")
 		# Po wyjściu hosta zostajemy sami, więc wygrywamy.
 		while network.lobby_info["players"].size() > 1:
 			await _wait(0.2)
@@ -126,6 +127,14 @@ func _run() -> void:
 		_check(game._phase == "over", "ostatni gracz kończy grę")
 	print(role, " KONIEC OK")
 	quit(0)
+
+
+# Zapis przez plik tymczasowy, żeby drugi klient nie odczytał połowy.
+func _publish(path: String, text: String) -> void:
+	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+	DirAccess.rename_absolute(path + ".tmp", path)
 
 
 func _check(ok: bool, what: String) -> void:

@@ -55,11 +55,11 @@ func _on_message(type: String, data: Dictionary) -> void:
 			_last_damage = {}
 			_start_round(data)
 		"round_result":
-			_last_damage = data.get("damage", {})
+			_last_damage = _as_dictionary(data.get("damage"))
 			_apply_own_hp()
 			_show_summary()
 		"game_over":
-			_winners = data.get("winners", [])
+			_winners = _as_array(data.get("winners"))
 			# Kto dołączy po grze, nie trafia do jej rankingu.
 			_final_players = _players()
 			_show_game_over()
@@ -296,7 +296,15 @@ func _avatar(view: Control, player: Dictionary, pos: Vector2, side: float) -> vo
 
 
 func _players() -> Array:
-	return Network.lobby_info.get("players", []).duplicate()
+	return _as_array(Network.lobby_info.get("players")).duplicate()
+
+
+func _as_array(value: Variant) -> Array:
+	return value if value is Array else []
+
+
+func _as_dictionary(value: Variant) -> Dictionary:
+	return value if value is Dictionary else {}
 
 
 func _is_alive(player: Dictionary) -> bool:
