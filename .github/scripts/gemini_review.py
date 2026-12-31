@@ -8,8 +8,15 @@ import time
 import urllib.error
 import urllib.request
 
-# Tylko modele z darmowym planem (https://ai.google.dev/gemini-api/docs/pricing).
-MODELS = ["gemini-helium", "gemini-3.8-flash", "gemini-4-hydrogen"]
+# Tylko modele z darmowym planem (https://ai.google.dev/gemini-api/docs/pricing),
+# od najmocniejszego do najsłabszego; kolejny jest próbowany, gdy poprzedni zawiedzie.
+MODELS = [
+    "gemini-helium",
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+]
 MAX_DIFF = 200_000
 MAX_COMMENT = 60_000
 
@@ -45,7 +52,7 @@ def main():
                 text = ask(model, key, diff[:MAX_DIFF])
             except urllib.error.HTTPError as error:
                 print(f"{model}: HTTP {error.code}", file=sys.stderr)
-                if error.code not in (429, 500, 503):
+                if error.code not in (429, 500, 502, 503, 504):
                     break
                 if attempt == 0:
                     time.sleep(30)
