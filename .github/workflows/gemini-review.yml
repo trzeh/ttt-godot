@@ -1,0 +1,35 @@
+name: "Przegląd Gemini"
+
+# Celowo pull_request, a nie pull_request_target: PR-y z forków nie dostają sekretów.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: gemini-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Brak klucza
+        if: env.GEMINI_API_KEY == ''
+        run: echo "::warning::Brak sekretu GEMINI_API_KEY, pomijam przegląd."
+      - name: Przegląd i komentarz
+        if: env.GEMINI_API_KEY != ''
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" -H "Accept: application/vnd.github.diff" > pr.diff
+          python3 -I .github/scripts/gemini_review.py pr.diff > review.md
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@review.md --silent
